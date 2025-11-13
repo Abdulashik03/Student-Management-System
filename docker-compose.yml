@@ -1,0 +1,41 @@
+services:
+  php:
+    build: .
+    container_name: php_sms
+    volumes:
+      - ./src:/var/www/html
+    networks:
+      - sms_network
+
+  nginx:
+    image: nginx:latest
+    container_name: nginx_sms
+    ports:
+      - "8004:80"
+    volumes:
+      - ./src:/var/www/html
+      - ./nginx:/etc/nginx/conf.d
+    depends_on:
+      - php
+    networks:
+      - sms_network
+
+  mysql:
+    image: mysql:8.4
+    container_name: mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: Ashik@25
+      MYSQL_DATABASE: studentmsdb
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./src/studentmsdb.sql:/docker-entrypoint-initdb.d/studentmsdb.sql
+    networks:
+      - sms_network
+
+networks:
+  sms_network:
+
+volumes:
+  mysql_data:
+
